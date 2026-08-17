@@ -1,0 +1,6 @@
+dependencies:
+- name: greptimedb-cluster
+  repository: https://greptimeteam.github.io/helm-charts
+  version: 0.8.28
+digest: sha256:611248b35a8546ea02d161d62daa0cc4e3b46e2f3f272b4fd3bb9de90240086f
+generated: "2026-08-12T23:43:50.750725272-03:00"

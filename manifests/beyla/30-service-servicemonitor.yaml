@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: beyla
+  namespace: greptimedb
+  labels:
+    app.kubernetes.io/name: beyla
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: beyla
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP
+
+---
+# Picked up by the existing self-monitor Alloy (manifests/alloy/10-alloy-instance.yaml),
+# which already watches ServiceMonitors in the greptimedb namespace and
+# remote-writes to GreptimeDB. No change to that Alloy config needed.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: beyla
+  namespace: greptimedb
+  labels:
+    app.kubernetes.io/name: beyla
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: beyla
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s

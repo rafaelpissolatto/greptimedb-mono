@@ -1,0 +1,74 @@
+apiVersion: collectors.grafana.com/v1alpha1
+kind: Alloy
+metadata:
+  name: self-monitor
+  namespace: greptimedb
+  labels:
+    app: alloy
+    version: v1
+spec:
+  # Termination grace period (default DaemonSet mode - one pod per node)
+  terminationGracePeriodSeconds: 30
+  
+  # Image configuration
+  image:
+    repository: grafana/alloy
+    tag: v1.17.0
+    pullPolicy: IfNotPresent
+  
+  # Minimal resource allocation
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  
+  # Security context
+  securityContext:
+    runAsUser: 65534
+    runAsNonRoot: true
+    fsGroup: 65534
+  
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+  
+  # Service account
+  serviceAccountName: alloy
+  
+  # Alloy configuration
+  alloy:
+    configMap:
+      content: |
+        logging {
+          level  = "info"
+          format = "logfmt"
+        }
+
+        // Discover and scrape ServiceMonitor targets, forward to GreptimeDB
+        prometheus.operator.servicemonitors "default" {
+          namespaces = ["greptimedb"]
+          forward_to = [prometheus.remote_write.default.receiver]
+        }
+
+        // Discover and scrape PodMonitor targets (flownode metrics)
+        prometheus.operator.podmonitors "default" {
+          namespaces = ["greptimedb"]
+          forward_to = [prometheus.remote_write.default.receiver]
+        }
+
+        // Remote write to GreptimeDB (Prometheus protocol on the frontend)
+        prometheus.remote_write "default" {
+          external_labels = {
+            cluster     = "greptimedb-cluster",
+            __replica__ = env("HOSTNAME"),
+          }
+          endpoint {
+            url = "http://greptimedb-frontend.greptimedb.svc.cluster.local:4000/v1/prometheus/write?db=public"
+          }
+        }

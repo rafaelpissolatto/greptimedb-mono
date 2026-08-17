@@ -1,0 +1,78 @@
+# GreptimeDB Cluster - Helm chart values
+# Wraps the upstream greptimedb/greptimedb-cluster chart with defaults tuned
+# for a single-node Kind cluster backed by MinIO (S3) and etcd.
+
+# --- S3 credential bridge (rendered by templates/secret.yaml) ---
+# MinIO stores its root credentials in the `minio` Secret under the keys
+# rootUser/rootPassword, but GreptimeDB expects access-key-id/secret-access-key.
+# This wrapper creates a `greptime-s3-credentials` Secret that the datanode
+# consumes via objectStorage.credentials.existingSecretName below.
+s3Credentials:
+  secretName: greptime-s3-credentials
+  accessKeyId: greptimedb
+  secretAccessKey: greptimedb-secret
+
+# --- Upstream greptimedb-cluster chart ---
+greptimedb-cluster:
+  enabled: true
+
+  image:
+    registry: docker.io
+    repository: greptime/greptimedb
+    tag: "v1.1.4"
+
+  initializer:
+    registry: docker.io
+    repository: greptime/greptimedb-initializer
+    tag: v0.6.0
+
+  # Frontend (HTTP/gRPC/MySQL/PostgreSQL entry point)
+  frontend:
+    enabled: true
+    replicas: 1
+
+  # Meta (cluster metadata + scheduling)
+  meta:
+    replicas: 1
+    backendStorage:
+      etcd:
+        endpoints:
+          - etcd.greptimedb.svc.cluster.local:2379
+    rbac:
+      create: true
+
+  # Datanode (data storage, backed by MinIO S3)
+  datanode:
+    enabled: true
+    replicas: 1
+    storage:
+      storageSize: 20Gi
+      storageRetainPolicy: Retain
+
+  # Flownode (continuous aggregation)
+  flownode:
+    enabled: true
+    replicas: 1
+
+  # Object storage -> MinIO
+  objectStorage:
+    credentials:
+      existingSecretName: greptime-s3-credentials
+    s3:
+      bucket: greptime-data
+      region: us-east-1
+      root: greptimedb
+      endpoint: http://minio.greptimedb.svc.cluster.local:9000
+      enableVirtualHostStyle: false
+
+  # Use our own ServiceMonitors (parity with the rest of the stack)
+  prometheusMonitor:
+    enabled: false
+    labels:
+      release: prometheus
+
+  # Logging
+  logging:
+    level: info
+    format: text
+    onlyLogToStdout: true

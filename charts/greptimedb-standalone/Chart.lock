@@ -1,0 +1,6 @@
+dependencies:
+- name: greptimedb-standalone
+  repository: https://greptimeteam.github.io/helm-charts
+  version: 0.4.10
+digest: sha256:c3f7b771bcef822b1126af01a47cb7bfeb714aa91374e05dbda7fe678bf5fef7
+generated: "2026-08-16T20:22:17.78318468-03:00"

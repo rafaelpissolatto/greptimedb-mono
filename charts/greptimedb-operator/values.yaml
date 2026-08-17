@@ -1,0 +1,43 @@
+# GreptimeDB Operator - Helm chart values
+# Installs the greptimedb-operator (CRDs + controller for GreptimeDBCluster)
+
+# -- Enable greptimedb-operator chart
+greptimedb-operator:
+  enabled: true
+
+  # Operator image (tag defaults to chart appVersion)
+  image:
+    registry: docker.io
+    repository: greptime/greptimedb-operator
+    tag: v0.6.0
+    imagePullPolicy: IfNotPresent
+
+  # CRDs are installed by the chart; keep them on uninstall
+  crds:
+    install: true
+    keep: true
+
+  # Operator replicas (1 is sufficient)
+  replicas: 1
+
+  # Resource limits for the operator pod
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  # ServiceAccount
+  serviceAccount:
+    create: true
+    name: ""
+
+  # RBAC
+  rbac:
+    create: true
+
+  # Admission webhook disabled (requires cert-manager for certs)
+  admissionWebhook:
+    enabled: false

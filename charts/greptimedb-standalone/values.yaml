@@ -1,0 +1,48 @@
+# GreptimeDB Standalone - Helm chart values
+# Wraps the upstream greptimedb/greptimedb-standalone chart. This is the
+# single-binary alternative to charts/greptimedb-cluster: one StatefulSet,
+# no Metasrv/etcd, no greptimedb-operator involved.
+#
+# Storage credentials are the same static MinIO root creds used everywhere
+# else in this repo (see minio/values.yaml) - set directly here rather than
+# bridged through a Secret, since the upstream chart already builds its own
+# Secret with the correct env var keys from these values.
+
+greptimedb-standalone:
+  enabled: true
+
+  # fullnameOverride keeps the Service/StatefulSet name as plain "greptimedb"
+  # (vs. "greptimedb-frontend" in cluster mode) so callers can tell the mode
+  # apart from the resource name alone.
+  fullnameOverride: greptimedb
+
+  image:
+    registry: docker.io
+    repository: greptime/greptimedb
+    tag: "v1.1.4"
+
+  objectStorage:
+    credentials:
+      accessKeyId: greptimedb
+      secretAccessKey: greptimedb-secret
+    s3:
+      bucket: greptime-data
+      region: us-east-1
+      root: greptimedb-standalone
+      endpoint: http://minio.greptimedb.svc.cluster.local:9000
+
+  persistence:
+    enabled: true
+    size: 20Gi
+
+  # Auto-creates a PodMonitor picked up by the existing self-monitor Alloy
+  # (manifests/alloy/10-alloy-instance.yaml already watches PodMonitors
+  # cluster-namespace-wide) - no Alloy config change needed.
+  monitoring:
+    enabled: true
+    interval: 15s
+
+  logging:
+    level: info
+    format: text
+    onlyLogToStdout: true

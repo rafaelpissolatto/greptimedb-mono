@@ -1,0 +1,19 @@
+apiVersion: v2
+name: greptimedb-standalone
+description: "GreptimeDB Standalone - single-binary time-series database"
+type: application
+version: 0.1.0
+appVersion: "1.2.0-beta.1"
+keywords:
+  - greptimedb
+  - database
+  - time-series
+  - kubernetes
+home: https://github.com/GreptimeTeam/greptimedb
+sources:
+  - https://github.com/GreptimeTeam/greptimedb
+dependencies:
+  - name: greptimedb-standalone
+    version: "0.4.10"
+    repository: https://greptimeteam.github.io/helm-charts
+    condition: greptimedb-standalone.enabled

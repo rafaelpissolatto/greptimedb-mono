@@ -1,0 +1,23 @@
+adminPassword: admin
+service:
+  type: ClusterIP
+persistence:
+  enabled: true
+  size: 5Gi
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: GreptimeDB
+        type: prometheus
+        url: http://greptimedb-frontend.greptimedb.svc.cluster.local:4000/v1/prometheus
+        access: proxy
+        isDefault: true
+        editable: true
+grafana.ini:
+  auth:
+    disable_login_form: false
+  auth.anonymous:
+    enabled: false
+  server:
+    root_url: http://localhost:3000

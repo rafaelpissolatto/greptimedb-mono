@@ -1,0 +1,6 @@
+dependencies:
+- name: greptimedb-operator
+  repository: https://greptimeteam.github.io/helm-charts
+  version: 0.6.1
+digest: sha256:fa17c61fa7379b2a6db7a76a81b1742fef976a77cdbe6681e51637c535ec6ad0
+generated: "2026-08-12T23:38:35.630672606-03:00"

@@ -1,0 +1,105 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: greptimedb-frontend-metrics
+  namespace: greptimedb
+  labels:
+    app: greptimedb
+    component: metrics
+spec:
+  # Select the GreptimeDB frontend service created by the operator
+  selector:
+    matchLabels:
+      app.greptime.io/component: greptimedb-frontend
+
+  # Endpoints to scrape
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: greptimedb-meta-metrics
+  namespace: greptimedb
+  labels:
+    app: greptimedb
+    component: metrics
+spec:
+  # Select the GreptimeDB meta service created by the operator
+  selector:
+    matchLabels:
+      app.greptime.io/component: greptimedb-meta
+
+  # Endpoints to scrape
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: greptimedb-datanode-metrics
+  namespace: greptimedb
+  labels:
+    app: greptimedb
+    component: metrics
+spec:
+  # Select the GreptimeDB datanode headless service created by the operator
+  selector:
+    matchLabels:
+      app.greptime.io/component: greptimedb-datanode
+
+  # Endpoints to scrape
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics
+
+---
+# The flownode main container only declares the grpc port (4001) in its pod
+# spec, so a PodMonitor cannot discover the metrics port (4000) by name.
+# Expose it through a Service so a ServiceMonitor can select it like the
+# other GreptimeDB components.
+apiVersion: v1
+kind: Service
+metadata:
+  name: greptimedb-flownode-metrics
+  namespace: greptimedb
+  labels:
+    app: greptimedb
+    component: metrics
+spec:
+  selector:
+    app.greptime.io/component: greptimedb-flownode
+  ports:
+  - name: http
+    port: 4000
+    targetPort: 4000
+    protocol: TCP
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: greptimedb-flownode-metrics
+  namespace: greptimedb
+  labels:
+    app: greptimedb
+    component: metrics
+spec:
+  # Select the metrics Service created above
+  selector:
+    matchLabels:
+      app: greptimedb
+      component: metrics
+
+  # Endpoints to scrape
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics

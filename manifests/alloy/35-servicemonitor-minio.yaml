@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: minio-metrics
+  namespace: greptimedb
+  labels:
+    app: minio
+    component: metrics
+spec:
+  # Select MinIO service by labels
+  selector:
+    matchLabels:
+      app: minio
+
+  # Endpoints to scrape
+  endpoints:
+  - port: s3
+    interval: 30s
+    path: /minio/v2/metrics/cluster

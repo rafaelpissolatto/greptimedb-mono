@@ -1,0 +1,38 @@
+# etcd - meta store backend for the GreptimeDB cluster
+# Installed from the bitnami OCI chart (12.0.8) via the `etcd` Makefile target.
+# The image now lives under bitnamilegacy/etcd (bitnami/etcd tags were removed
+# from Docker Hub; bitnamilegacy is the upstream Bitnami namespace).
+# `allowInsecureImages` is set because chart 12.0.8's allowlist only recognises
+# `bitnami/etcd`, which no longer exists on Docker Hub.
+
+global:
+  security:
+    allowInsecureImages: true
+
+replicaCount: 3
+
+# Force the service name to `etcd` (release `etcd` + chart `etcd` would
+# otherwise produce `etcd-etcd`). Clients use etcd.greptimedb.svc.cluster.local:2379.
+fullnameOverride: "etcd"
+
+image:
+  registry: docker.io
+  repository: bitnamilegacy/etcd
+  tag: 3.6.1-debian-12-r3
+
+# Disable RBAC auth - the GreptimeDB meta service connects without credentials.
+auth:
+  rbac:
+    create: false
+
+service:
+  type: ClusterIP
+  # Clients reach etcd via: etcd.<namespace>.svc.cluster.local:2379
+
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 512Mi
+    cpu: 500m

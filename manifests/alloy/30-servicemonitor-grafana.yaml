@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: grafana-metrics
+  namespace: greptimedb
+  labels:
+    app: grafana
+    component: metrics
+spec:
+  # Select Grafana service by labels
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  
+  # Endpoints to scrape
+  endpoints:
+  - port: service
+    interval: 30s
+    path: /metrics

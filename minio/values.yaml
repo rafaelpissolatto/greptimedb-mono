@@ -1,0 +1,35 @@
+# MinIO Helm chart: https://charts.min.io/
+mode: standalone
+replicas: 1
+
+fullnameOverride: "minio"
+
+rootUser: greptimedb
+rootPassword: greptimedb-secret
+
+buckets:
+  - name: greptime-data
+    policy: none
+    purge: false
+
+persistence:
+  enabled: true
+  size: 5Gi
+
+service:
+  type: ClusterIP
+  port: 9000
+  annotations: {}
+
+consoleService:
+  type: ClusterIP
+  port: 9001
+  annotations: {}
+
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 512Mi
+    cpu: 500m

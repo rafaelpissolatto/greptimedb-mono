@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beyla-config
+  namespace: greptimedb
+  labels:
+    app.kubernetes.io/name: beyla
+data:
+  beyla-config.yml: |
+    attributes:
+      kubernetes:
+        enable: true
+        cluster_name: greptimedb-cluster
+      # dst.port excluded: UDP flows (DNS, etc.) use ephemeral ports, which
+      # would blow up per-metric cardinality. Flows are aggregated per
+      # (src owner, dst owner, transport) instead.
+      select:
+        beyla_network_flow_bytes:
+          include:
+            - k8s.src.owner.name
+            - k8s.src.namespace
+            - k8s.src.owner.type
+            - k8s.dst.owner.name
+            - k8s.dst.namespace
+            - k8s.dst.owner.type
+            - transport
+
+    # This project runs everything in one namespace (unlike upstream, which
+    # scoped this to a dedicated demo namespace) — match every namespace
+    # would attach probes to every process on the node.
+    discovery:
+      services:
+        - k8s_namespace: greptimedb
+
+    # L4 flow metrics (beyla_network_flow_bytes_total). Off by default.
+    network:
+      enable: true
+
+    prometheus_export:
+      port: 9090
+      path: /metrics
+      features:
+        - application
+        - network

@@ -1,0 +1,18 @@
+apiVersion: v2
+name: alloy-operator
+description: "Grafana Alloy Operator - manages Alloy instances for metrics collection"
+type: application
+version: 0.1.0
+appVersion: "1.17.0"
+keywords:
+  - alloy
+  - grafana
+  - metrics
+  - observability
+home: https://grafana.com/docs/alloy/latest/
+sources:
+  - https://github.com/grafana/alloy
+dependencies:
+  - name: alloy-operator
+    version: "0.3.0"
+    repository: https://grafana.github.io/helm-charts

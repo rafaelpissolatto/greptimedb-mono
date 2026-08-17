@@ -1,0 +1,19 @@
+apiVersion: v2
+name: greptimedb-operator
+description: "GreptimeDB Operator - manages GreptimeDBCluster resources"
+type: application
+version: 0.1.0
+appVersion: "0.6.0"
+keywords:
+  - greptimedb
+  - database
+  - kubernetes
+  - operator
+home: https://github.com/GreptimeTeam/greptimedb-operator
+sources:
+  - https://github.com/GreptimeTeam/greptimedb-operator
+dependencies:
+  - name: greptimedb-operator
+    version: "0.6.1"
+    repository: https://greptimeteam.github.io/helm-charts
+    condition: greptimedb-operator.enabled

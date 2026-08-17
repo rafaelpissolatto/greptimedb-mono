@@ -1,0 +1,38 @@
+---
+# Headless service matching the selector that kube-prometheus-stack's
+# kubelet ServiceMonitor expects (app.kubernetes.io/name: kubelet, k8s-app: kubelet).
+# The Endpoints below list all cluster node IPs so Alloy can scrape
+# kubelet /metrics, /metrics/cadvisor, and /metrics/probes.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubelet
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: kubelet
+    k8s-app: kubelet
+spec:
+  clusterIP: None
+  ports:
+    - name: https-metrics
+      port: 10250
+      targetPort: 10250
+---
+# Endpoints pointing to all cluster node IPs.
+# After cluster creation run: bash scripts/update-kubelet-endpoints.sh
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: kubelet
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: kubelet
+    k8s-app: kubelet
+subsets:
+  - addresses:
+      - ip: 172.18.0.2   # greptimedb-cluster-control-plane
+      - ip: 172.18.0.3   # greptimedb-cluster-worker
+      - ip: 172.18.0.4   # greptimedb-cluster-worker2
+    ports:
+      - name: https-metrics
+        port: 10250

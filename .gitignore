@@ -1,0 +1,23 @@
+# Upstream chart extracted for reference (use packaged tgz instead)
+kube-prometheus-stack/
+
+# Vendored Helm chart dependencies - redundant, `helm dependency build` re-downloads
+# these into charts/*/charts/ on every deploy. Chart.lock (which pins versions) stays tracked.
+charts/*/charts/
+
+# Research & planning (keep local only)
+docs/plans/
+ALLOY_INTEGRATION_RESEARCH.txt
+RESEARCH_INDEX.md
+IMPLEMENTATION_COMPLETE.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

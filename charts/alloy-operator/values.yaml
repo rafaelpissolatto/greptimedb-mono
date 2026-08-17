@@ -1,0 +1,47 @@
+# Alloy Operator - Helm chart values
+# Installs Grafana Alloy Operator for managing Alloy instances
+
+# -- Enable alloy-operator chart
+alloy-operator:
+  enabled: true
+  
+  # Operator image (leave tag empty to use chart default appVersion)
+  image:
+    repository: grafana/alloy-operator
+    tag: ""
+    pullPolicy: IfNotPresent
+  
+  # Operator replicas (1 is usually sufficient)
+  replicas: 1
+  
+  # Resource limits for the operator pod
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  
+  # ServiceAccount
+  serviceAccount:
+    create: true
+    name: alloy-operator
+  
+  # RBAC
+  rbac:
+    create: true
+  
+  # Pod security context
+  podSecurityContext:
+    runAsUser: 65534
+    runAsNonRoot: true
+    fsGroup: 65534
+  
+  # Container security context
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true

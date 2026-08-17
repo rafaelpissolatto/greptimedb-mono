@@ -1,0 +1,72 @@
+# Prometheus Operator - Helm chart values
+# Installs only CRDs and Prometheus Operator controller
+# Disables Prometheus, Alertmanager, and other optional components
+
+# -- Enable kube-prometheus-stack chart
+kubePrometheusStack:
+  enabled: true
+  
+  # Shorten resource names to avoid RFC 1123 length limits
+  nameOverride: "prom-op"
+  fullnameOverride: "prom-op"
+  
+  # Core Prometheus Operator
+  prometheusOperator:
+    enabled: true
+    nameOverride: "prom-op"
+    fullnameOverride: "prom-op"
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+  
+  # Disable Prometheus (we only need CRDs + operator)
+  prometheus:
+    enabled: false
+  
+  # Disable Alertmanager
+  alertmanager:
+    enabled: false
+  
+  # Enable CRD installation
+  crds:
+    enabled: true
+  
+  # Disable Grafana (we have our own)
+  grafana:
+    enabled: false
+  
+  # Enable node exporter (DaemonSet + Service + ServiceMonitor)
+  nodeExporter:
+    enabled: true
+
+  # Enable kube-state-metrics (Deployment + Service + ServiceMonitor)
+  kubeStateMetrics:
+    enabled: true
+
+  # Disable CoreDNS scraping
+  coreDns:
+    enabled: false
+
+  # Enable kubelet scraping (ServiceMonitor for kubelet/cAdvisor/probes)
+  kubelet:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      interval: 30s
+
+  # Resource limits and scrape interval for node-exporter subchart
+  prometheus-node-exporter:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 30Mi
+      limits:
+        cpu: 200m
+        memory: 50Mi
+    prometheus:
+      monitor:
+        interval: 30s

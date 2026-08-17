@@ -1,0 +1,6 @@
+dependencies:
+- name: alloy-operator
+  repository: https://grafana.github.io/helm-charts
+  version: 0.3.0
+digest: sha256:0d90c2e6f1ce6d5f03dece2146c80bb8b1c50a4f1de8cc9c802d72343071be39
+generated: "2026-06-27T18:31:01.39199314-03:00"
